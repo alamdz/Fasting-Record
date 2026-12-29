@@ -1,0 +1,5 @@
+/core.wasm
+  Content-Type: application/wasm
+
+/sw.js
+  Cache-Control: no-cache

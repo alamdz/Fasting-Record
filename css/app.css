@@ -1,0 +1,102 @@
+:root { color-scheme: light; --bg:#f7f8f7; --surface:#fff; --text:#111a16; --muted:#3f4b45; --border:#c9d1cd; --accent:#0f6b4f; --on-accent:#fff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg:#0d1210; --surface:#161d1a; --text:#f1f5f3; --muted:#c0cbc5; --border:#34403a; --accent:#5fd3a8; --on-accent:#06130e; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg:#0d1210; --surface:#161d1a; --text:#f1f5f3; --muted:#c0cbc5; --border:#34403a; --accent:#5fd3a8; --on-accent:#06130e; }
+* { box-sizing: border-box; }
+[hidden] { display:none !important; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text);
+  padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom); }
+header, main { max-width:640px; margin:0 auto; }
+header, .nav { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+h1 { font-size:1.25rem; } h2 { font-size:1.05rem; margin:0 0 4px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px; }
+.options { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+select, input[type="date"] { min-height:40px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+p { margin:0; color:var(--muted); }
+button { min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--accent); color:var(--on-accent); font:inherit; cursor:pointer; }
+:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+.week { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:3px; text-align:center; margin-top:6px; }
+.day { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:58px; padding:2px; line-height:1.2; overflow:hidden; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+.num { font-weight:700; }
+.hij, .tag { font-size:.68rem; white-space:nowrap; }
+.haram { background:#a5211b; color:#fff; }
+.wajib { background:#0b5c43; color:#fff; }
+.khusus { background:#5b2d91; color:#fff; }
+.rutin { background:#cfe3ff; color:#0b2e5c; }
+.syawal { background:#ffe7a8; color:#4a3200; }
+/* Hari ini: angka dalam pill; cincin tipis menjaga kontras di sel berwarna. Terpilih: satu outline hijau. */
+.today .num { min-width:24px; margin:1px 0 2px; padding:0 6px; border-radius:999px; background:var(--accent); color:var(--on-accent); box-shadow:0 0 0 1.5px var(--on-accent); }
+.day[aria-pressed="true"] { border:2px solid transparent; background-clip:padding-box; outline:3px solid var(--accent); outline-offset:0; }
+.hij.first { font-weight:800; }
+button.ghost, .actions button.ghost { background:transparent; border:0; color:var(--muted); text-decoration:underline; padding:0 8px; }
+.legend { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:12px 0 8px; font-size:.8rem; }
+.legend li { padding:2px 8px; border-radius:6px; }
+.tabs { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin-bottom:12px; }
+.tabs button, .actions button { background:var(--surface); color:var(--text); border:1px solid var(--border); }
+.tabs button[aria-pressed="true"], .actions button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.day { position:relative; }
+.badge { position:absolute; top:1px; right:1px; padding:0 3px; font-size:.62rem; font-weight:700; border-radius:5px; background:var(--surface); color:var(--text); border:1px solid var(--text); }
+input[type="number"] { width:9rem; min-height:40px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.tabs button { padding:0 4px; font-size:.9rem; }
+.center { text-align:center; }
+#countdown { font-size:2.8rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.times { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+.times strong { display:block; font-size:1.6rem; color:var(--text); }
+.plans { list-style:none; padding:0; margin:8px 0; }
+.plans li { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--border); }
+.plans li strong { flex-basis:100%; }
+.plans input[type="number"] { width:6rem; }
+a { color:var(--accent); }
+.two { grid-template-columns:1fr 1fr; }
+table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.85rem; font-variant-numeric:tabular-nums; }
+th, td { padding:5px 2px; border-bottom:1px solid var(--border); text-align:right; }
+th:first-child { text-align:left; }
+
+/* Rekap */
+:root { --c-wajib:#0b5c43; --c-qadha:#b45309; --c-sunnah:#5b2d91; --c-lain:#6b7280; --c-rencana:#0e7490; --c-lewat:#be185d; --c-rutin:#2f6fc4; --c-syawal:#a87900; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --c-wajib:#3fbf8f; --c-qadha:#f59e42; --c-sunnah:#b58ae8; --c-lain:#9ca3af; --c-rencana:#67d3ea; --c-lewat:#f472b6; --c-rutin:#9cc2ff; --c-syawal:#ffd666; }
+}
+:root[data-theme="dark"] { --c-wajib:#3fbf8f; --c-qadha:#f59e42; --c-sunnah:#b58ae8; --c-lain:#9ca3af; --c-rencana:#67d3ea; --c-lewat:#f472b6; --c-rutin:#9cc2ff; --c-syawal:#ffd666; }
+.c-wajib { --c:var(--c-wajib); } .c-qadha { --c:var(--c-qadha); } .c-sunnah { --c:var(--c-sunnah); } .c-lain { --c:var(--c-lain); }
+.c-rencana { --c:var(--c-rencana); } .c-lewat { --c:var(--c-lewat); } .c-rutin { --c:var(--c-rutin); } .c-syawal { --c:var(--c-syawal); }
+button.icon { width:44px; padding:0; background:transparent; color:var(--muted); font-size:1.5rem; border-radius:50%; }
+button.icon:hover { background:var(--bg); color:var(--text); }
+.stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin:10px 0; text-align:center; }
+.stat { border:1px solid var(--border); border-top:3px solid var(--c); border-radius:10px; padding:8px 2px; }
+.stat strong { display:block; font-size:1.8rem; line-height:1.2; }
+.stat span, .hint { font-size:.75rem; color:var(--muted); }
+.proportion { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:16px; margin:12px 0; }
+.donut { width:160px; height:160px; }
+.track { stroke:var(--border); stroke-width:5; }
+.track.empty { stroke-width:1.5; }
+.arc { stroke:var(--c); stroke-width:5; }
+svg text { fill:var(--text); text-anchor:middle; }
+.donut .big { font-size:9px; font-weight:700; }
+.donut .small { font-size:3.5px; fill:var(--muted); }
+.bars { width:100%; height:auto; margin:8px 0; }
+.bars text { font-size:8px; }
+.axis { stroke:var(--border); }
+.fill { fill:var(--c); }
+.keys { list-style:none; margin:0; padding:0; min-width:130px; }
+.keys b { float:right; margin-left:12px; }
+.dot { display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:50%; background:var(--c); }
+th .dot { margin:0; }
+tr.current { background:color-mix(in srgb, var(--accent) 22%, transparent); }
+tr.current th { box-shadow:inset 3px 0 0 var(--accent); padding-left:6px; }
+tr.total { font-weight:700; }
+h3 { font-size:.95rem; margin:14px 0 4px; }
+.meter { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin:8px 0; font-size:.9rem; }
+.rail { grid-column:1 / -1; height:6px; border-radius:3px; background:var(--border); overflow:hidden; }
+.rail i { display:block; height:100%; background:var(--c); }
+.options h2 { flex-basis:100%; margin:0; }
+.options input[type="file"] { max-width:100%; }
+.list { list-style:none; padding:0; margin:8px 0 0; }
+.list li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-top:1px solid var(--border); }
+.chart-keys { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; list-style:none; padding:0; margin:0 0 8px; font-size:.8rem; }
+/* Tab aktif harus jelas lebih tegas daripada yang tidak aktif. */
+.tabs button[aria-pressed="false"] { background:transparent; color:var(--muted); font-weight:400; }
+.tabs button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:700; }
