@@ -5,9 +5,11 @@ export async function loadCore(url = 'core.wasm') {
   const { instance } = await WebAssembly.instantiate(await res.arrayBuffer())
   const x = instance.exports
   x.__wasm_call_ctors?.()
-  if (x.core_version() !== 8) throw new Error('core.wasm masih versi lama')
+  if (x.core_version() !== 9) throw new Error('core.wasm masih versi lama')
   const ymd = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()]
   return {
+    mergePick: (localAt, remoteAt, localDeleted, remoteDeleted) =>
+      x.merge_pick(localAt, remoteAt, +localDeleted, +remoteDeleted) === 1,
     canMark: (category, status, qadha, future) => x.can_mark(category, status, +qadha, +future) === 1,
     qadha(debts, records) {
       const total = debts.reduce((sum, d) => x.qadha_add(sum, d.days) >>> 0, 0)

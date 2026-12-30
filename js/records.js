@@ -14,32 +14,45 @@ export async function loadRecords() {
   const debts = new Map((await db.all('debts')).map(r => [r.year, r]))
   const listeners = []
 
+  const changed = () => listeners.forEach(fn => fn())
+
   async function save(store, map, key, value) {
     try {
-      if (value) await db.put(store, value)
-      else await db.remove(store, key)
+      await db.put(store, value)
     } catch (err) {
       alert(`Gagal menyimpan: ${err?.message ?? err}`)
       return
     }
-    if (value) map.set(key, value)
-    else map.delete(key)
-    listeners.forEach(fn => fn())
+    map.set(key, value)
+    changed()
   }
 
+  // Penghapusan disimpan sebagai tombstone (status 0 / days 0) agar ikut tersinkron.
+  const live = key => (days.get(key)?.status ? days.get(key) : undefined)
+  const allDays = () => [...days.values()].sort((a, b) => a.date.localeCompare(b.date))
+  const allDebts = () => [...debts.values()].sort((a, b) => a.year - b.year)
+
   return {
-    restore: (newDays, newDebts, replace) => db.restore(newDays, newDebts, replace),
-    day: key => days.get(key),
-    days: () => [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
-    debts: () => [...debts.values()].sort((a, b) => a.year - b.year),
+    day: live,
+    days: () => allDays().filter(r => r.status),
+    debts: () => allDebts().filter(r => r.days),
+    allDays,
+    allDebts,
+    async restore(newDays, newDebts, replace) {
+      await db.restore(newDays, newDebts, replace)
+      if (replace) { days.clear(); debts.clear() }
+      newDays.forEach(r => days.set(r.date, r))
+      newDebts.forEach(r => debts.set(r.year, r))
+      changed()
+    },
     setDay: (date, status, qadha) =>
-      save('days', days, date, status
-        ? { date, status, qadha, reminder: status === 2 ? days.get(date)?.reminder ?? null : null, updatedAt: Date.now() }
-        : null),
+      save('days', days, date, {
+        date, status, qadha: status ? qadha : false,
+        reminder: status === 2 ? live(date)?.reminder ?? null : null, updatedAt: Date.now(),
+      }),
     setReminder: (date, reminder) =>
       save('days', days, date, { ...days.get(date), reminder, updatedAt: Date.now() }),
-    setDebt: (year, count) =>
-      save('debts', debts, year, count ? { year, days: count, updatedAt: Date.now() } : null),
+    setDebt: (year, count) => save('debts', debts, year, { year, days: count, updatedAt: Date.now() }),
     onChange: fn => listeners.push(fn),
   }
 }

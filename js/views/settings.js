@@ -2,11 +2,12 @@
 import { dateKey, fromKey } from '../records.js'
 import { getReminder } from './plans.js'
 import { getBells } from './home.js'
+import { incoming } from '../sync-merge.js'
 import { getLocation, validLocation } from '../location.js'
 
 const $ = id => document.getElementById(id)
 const APP = 'fasting-record'
-const SCHEMA = 1
+const SCHEMA = 2
 const read = key => { try { return localStorage.getItem(key) } catch { return null } }
 
 function download(name, text, type) {
@@ -22,11 +23,11 @@ const cleanReminder = (r, core, kinds) =>
   (kinds.includes(r?.kind) && core.validLead(r.lead) ? { kind: r.kind, lead: r.lead } : null)
 
 // Memeriksa seluruh isi file. Satu baris rusak = seluruh file ditolak.
-function parseBackup(text, core) {
+export function parseBackup(text, core) {
   let data
   try { data = JSON.parse(text) } catch { throw new Error('File bukan JSON yang utuh.') }
   if (data?.app !== APP) throw new Error('File ini bukan backup Fasting Record.')
-  if (data.schema !== SCHEMA) throw new Error(`Versi skema ${data.schema} tidak didukung.`)
+  if (data.schema !== 1 && data.schema !== SCHEMA) throw new Error(`Versi skema ${data.schema} tidak didukung.`)
   if (!Array.isArray(data.days) || !Array.isArray(data.debts)) throw new Error('Daftar data tidak ditemukan.')
   const int = Number.isInteger
   const time = t => (int(t) && t > 0 && t < 4e12 ? t : 0)
@@ -34,12 +35,12 @@ function parseBackup(text, core) {
   const days = data.days.map((r, i) => {
     const m = typeof r?.date === 'string' && /^(\d{4})-(\d\d)-(\d\d)$/.exec(r.date)
     if (!m || !int(r.status) || r.status < 0 || typeof r.qadha !== 'boolean'
-      || !core.validDay(+m[1], +m[2], +m[3], r.status, r.qadha)) throw new Error(`Data puasa ke-${i + 1} tidak valid.`)
+      || !core.validDay(+m[1], +m[2], +m[3], r.status || 1, r.qadha)) throw new Error(`Data puasa ke-${i + 1} tidak valid.`)
     const reminder = cleanReminder(r.reminder, core, ['notify', 'alarm', 'off'])
     return { date: r.date, status: r.status, qadha: r.qadha, reminder, updatedAt: time(r.updatedAt) }
   })
   const debts = data.debts.map((r, i) => {
-    if (!int(r?.year) || !int(r.days) || r.year < 0 || r.days < 0 || !core.validDebt(r.year, r.days)) {
+    if (!int(r?.year) || !int(r.days) || r.year < 0 || r.days < 0 || !core.validDebt(r.year, r.days || 1)) {
       throw new Error(`Data utang ke-${i + 1} tidak valid.`)
     }
     return { year: r.year, days: r.days, updatedAt: time(r.updatedAt) }
@@ -74,7 +75,7 @@ export function initSettings(core, records, calendar) {
     const data = {
       app: APP, schema: SCHEMA, exportedAt: new Date().toISOString(),
       settings: { theme: read('theme'), calendar: calendarSettings, location: getLocation(), reminder: getReminder(), bells: getBells() },
-      days: records.days(), debts: records.debts(),
+      days: records.allDays(), debts: records.allDebts(),
     }
     download(`${prefix}-${dateKey(new Date())}.json`, JSON.stringify(data, null, 2), 'application/json')
   }
@@ -98,17 +99,22 @@ export function initSettings(core, records, calendar) {
   async function apply(replace) {
     if (!pending) return
     const { days, debts, settings } = pending
-    // Gabung: hanya data baru atau yang lebih baru daripada milik kita.
-    const newer = (rows, mine, key) => rows.filter(r => {
-      const old = mine.find(o => o[key] === r[key])
-      return !old || core.takeIncoming(old.updatedAt, r.updatedAt)
-    })
+    // Gabung: yang lebih baru menang, termasuk penghapusan.
+    const newer = (rows, mine, key, deleted) => incoming(mine, rows, key, deleted, core.mergePick)
+    // Timpa: isi file menjadi yang terbaru; data lain ditandai terhapus agar tidak kembali saat sync.
+    const now = Date.now()
+    const stamp = (rows, mine, key, empty) => [
+      ...mine.filter(o => !rows.some(r => r[key] === o[key])).map(o => ({ ...o, ...empty, updatedAt: now })),
+      ...rows.map(r => ({ ...r, updatedAt: now })),
+    ]
     try {
       if (replace) {
         backup('sebelum-restore')
-        await records.restore(days, debts, true)
+        await records.restore(stamp(days, records.allDays(), 'date', { status: 0, qadha: false, reminder: null }),
+          stamp(debts, records.allDebts(), 'year', { days: 0 }), true)
       } else {
-        await records.restore(newer(days, records.days(), 'date'), newer(debts, records.debts(), 'year'), false)
+        await records.restore(newer(days, records.allDays(), 'date', r => !r.status),
+          newer(debts, records.allDebts(), 'year', r => !r.days), false)
       }
     } catch (err) {
       say(`Restore gagal, data tidak diubah: ${err?.message ?? err}`)
@@ -154,7 +160,7 @@ export function initSettings(core, records, calendar) {
       return
     }
     say('')
-    $('summary').textContent = `Di file: ${pending.days.length} catatan puasa, ${pending.debts.length} utang. `
+    $('summary').textContent = `Di file: ${pending.days.filter(r => r.status).length} catatan puasa, ${pending.debts.filter(r => r.days).length} utang. `
       + `Di perangkat ini: ${records.days().length} catatan, ${records.debts().length} utang.`
     $('preview').hidden = false
   }

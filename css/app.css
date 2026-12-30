@@ -215,3 +215,6 @@ body:has(#view-home:not([hidden])) header { display:none; }
 :root[data-theme="dark"] .syawal { background:#493a12; color:#ffdc85; }
 
 .tabs.bottom { border:1px solid var(--border); border-bottom:0; border-radius:22px 22px 0 0; margin-bottom:0; }
+
+.options .wide { flex-basis:100%; margin:0; overflow-wrap:anywhere; }
+input[type="text"] { width:100%; min-height:44px; padding:0 14px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:999px; }

@@ -230,6 +230,16 @@
         <button type="button" id="export-history">Riwayat puasa</button>
         <button type="button" id="export-debts">Utang qadha</button>
       </section>
+      <section class="card options">
+        <h2>Akun Google (opsional)</h2>
+        <label class="wide">OAuth Client ID <input type="text" id="g-client" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com"></label>
+        <p id="g-account" class="wide"></p>
+        <button type="button" id="g-login">Masuk dengan Google</button>
+        <button type="button" id="g-sync">Sinkronkan sekarang</button>
+        <button type="button" id="g-logout" class="ghost">Keluar</button>
+        <p id="g-message" class="wide" role="status"></p>
+        <p class="wide hint">Data disimpan di folder tersembunyi khusus aplikasi ini di Google Drive-mu. Sinkronisasi hanya berjalan saat tombol ditekan.</p>
+      </section>
     </div>
   </main>
   <script type="module" src="js/app.js"></script>

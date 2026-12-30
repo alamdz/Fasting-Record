@@ -1,6 +1,6 @@
 // Cache-first: semua aset satu versi. NAIKKAN CACHE setiap kali ada file yang berubah.
-const CACHE = 'fasting-v14'
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'core.wasm', 'css/app.css', 'css/sky.css', 'js/sky.js',
+const CACHE = 'fasting-v15'
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'core.wasm', 'css/app.css', 'css/sky.css', 'js/sky.js', 'js/sync-merge.js', 'js/adapters/google-sync.js', 'js/views/google.js',
   'js/app.js', 'js/bridge.js', 'js/calendar.js', 'js/records.js', 'js/location.js', 'js/theme.js',
   'js/adapters/db.js', 'js/adapters/prayer-api.js', 'js/adapters/notify.js',
   'js/views/home.js', 'js/views/plans.js', 'js/views/qadha.js', 'js/views/recap.js', 'js/views/settings.js',

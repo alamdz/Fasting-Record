@@ -9,6 +9,7 @@ import { initPlans } from './views/plans.js'
 import { initRecap } from './views/recap.js'
 import { applyTheme, initThemeControls } from './theme.js'
 import { initSky } from './sky.js'
+import { initGoogle } from './views/google.js'
 
 const $ = id => document.getElementById(id)
 
@@ -22,6 +23,7 @@ try {
   const calendar = initCalendar(core, records)
   initQadha(core, records, calendar)
   initSettings(core, records, calendar)
+  initGoogle(core, records)
   initLocation()
   initHome(core, calendar)
   initPlans(core, records)
