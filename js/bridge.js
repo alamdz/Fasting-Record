@@ -5,7 +5,7 @@ export async function loadCore(url = 'core.wasm') {
   const { instance } = await WebAssembly.instantiate(await res.arrayBuffer())
   const x = instance.exports
   x.__wasm_call_ctors?.()
-  if (x.core_version() !== 7) throw new Error('core.wasm masih versi lama')
+  if (x.core_version() !== 8) throw new Error('core.wasm masih versi lama')
   const ymd = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()]
   return {
     canMark: (category, status, qadha, future) => x.can_mark(category, status, +qadha, +future) === 1,

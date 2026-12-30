@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/sky.css">
 </head>
 <body>
   <header>
@@ -18,26 +19,43 @@
       <p id="alert-text"></p>
       <button type="button" id="alert-stop">Matikan</button>
     </div>
-    <nav class="tabs">
-      <button type="button" data-view="view-home" aria-pressed="true">Beranda</button>
-      <button type="button" data-view="view-calendar" aria-pressed="false">Kalender</button>
-      <button type="button" data-view="view-qadha" aria-pressed="false">Catatan</button>
-      <button type="button" data-view="view-settings" aria-pressed="false">Settings</button>
+    <nav class="tabs bottom">
+      <button type="button" data-view="view-home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 21V11c0-4 3-6 7-8 4 2 7 4 7 8v10z"/></svg>Beranda</button>
+      <button type="button" data-view="view-calendar" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Kalender</button>
+      <button type="button" data-view="view-qadha" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>Catatan</button>
+      <button type="button" data-view="view-settings" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Settings</button>
     </nav>
     <div id="view-home">
-      <section class="card center">
-        <h2 id="home-date">Hari ini</h2>
-        <p id="home-hijri"></p>
-        <p id="countdown-label">Menuju jadwal berikutnya</p>
-        <div id="countdown" role="timer">Memuat…</div>
-        <div class="times">
-          <p>Subuh (mulai puasa)<strong id="fajr">—</strong></p>
-          <p>Maghrib (berbuka)<strong id="maghrib">—</strong></p>
+      <section class="hero">
+        <svg class="sky" aria-hidden="true"></svg>
+        <h2 id="now-name">—</h2>
+        <div class="count"><span id="countdown-label"></span><b id="countdown" role="timer">Memuat…</b></div>
+        <p id="fast" class="pill"></p>
+        <div class="land">
+          <svg id="curve" viewBox="-6 10 372 120" role="img" aria-label="Perjalanan waktu sholat hari ini"></svg>
         </div>
-        <p>Imsak <span id="imsak">—</span></p>
-        <p id="source" role="status"></p>
-        <p id="place"></p>
+        <svg class="ground" viewBox="0 0 400 68" preserveAspectRatio="none" aria-hidden="true">
+          <path class="h1" d="M0 38Q60 12 130 34T270 30Q340 8 400 30V68H0z"/>
+          <path class="h1" d="M286 40V30q0-10 14-17 14 7 14 17v10zM320 40V14l3-6 3 6v26z"/>
+          <path class="h2" d="M0 52Q90 34 190 52T400 46V68H0z"/>
+          <g><path class="tree" d="M34 56q-13-16 0-42 13 26 0 42z"/></g>
+          <g><path class="tree" d="M52 57q-9-11 0-28 9 17 0 28z"/></g>
+          <g><path class="tree" d="M366 52q-11-14 0-35 11 21 0 35z"/></g>
+        </svg>
       </section>
+      <p id="place" class="pill outline"></p>
+      <div class="nav">
+        <button type="button" class="icon" id="day-prev" aria-label="Hari sebelumnya">‹</button>
+        <div class="center">
+          <button type="button" id="home-date" title="Kembali ke hari ini"></button>
+          <p id="home-hijri"></p>
+        </div>
+        <button type="button" class="icon" id="day-next" aria-label="Hari berikutnya">›</button>
+      </div>
+      <p id="home-kind" class="center"></p>
+      <ul id="prayers"></ul>
+      <p id="source" class="center hint" role="status"></p>
+      <p class="center hint">Lonceng berbunyi hanya saat aplikasi terbuka. Di latar belakang HP bisa terlambat atau tidak muncul.</p>
       <section class="card">
         <h2>Rencana puasa mendatang</h2>
         <p id="plans-empty">Belum ada. Tandai tanggal sebagai Rencana di Kalender.</p>
@@ -125,7 +143,24 @@
     <div id="view-settings" hidden>
       <section class="card options">
         <h2>Tampilan</h2>
-        <button id="theme" type="button">Ganti tema</button>
+        <label>Tema
+          <select id="theme-mode">
+            <option value="auto">Otomatis (ikuti waktu)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label>Coba suasana
+          <select id="phase-preview">
+            <option value="">Sesuai waktu</option>
+            <option value="dawn">Subuh</option>
+            <option value="morning">Pagi</option>
+            <option value="noon">Siang</option>
+            <option value="afternoon">Sore</option>
+            <option value="dusk">Senja</option>
+            <option value="night">Malam</option>
+          </select>
+        </label>
       </section>
       <section class="card options">
         <h2>Kalender</h2>

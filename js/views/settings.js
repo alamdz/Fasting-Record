@@ -1,6 +1,7 @@
 // Tab Settings: backup JSON, restore, dan export CSV.
 import { dateKey, fromKey } from '../records.js'
 import { getReminder } from './plans.js'
+import { getBells } from './home.js'
 import { getLocation, validLocation } from '../location.js'
 
 const $ = id => document.getElementById(id)
@@ -51,6 +52,7 @@ function parseBackup(text, core) {
   const settings = {
     theme: ['light', 'dark'].includes(data.settings?.theme) ? data.settings.theme : null,
     reminder: cleanReminder(data.settings?.reminder, core, ['notify', 'alarm']),
+    bells: Array.isArray(data.settings?.bells) && data.settings.bells.length === 6 ? data.settings.bells.map(b => b === true) : null,
     location: validLocation(data.settings?.location) ? data.settings.location : null,
     calendar: {
       mode: c.mode === 0 ? 0 : 1,
@@ -71,7 +73,7 @@ export function initSettings(core, records, calendar) {
     try { calendarSettings = JSON.parse(read('calendar')) ?? {} } catch {}
     const data = {
       app: APP, schema: SCHEMA, exportedAt: new Date().toISOString(),
-      settings: { theme: read('theme'), calendar: calendarSettings, location: getLocation(), reminder: getReminder() },
+      settings: { theme: read('theme'), calendar: calendarSettings, location: getLocation(), reminder: getReminder(), bells: getBells() },
       days: records.days(), debts: records.debts(),
     }
     download(`${prefix}-${dateKey(new Date())}.json`, JSON.stringify(data, null, 2), 'application/json')
@@ -117,6 +119,7 @@ export function initSettings(core, records, calendar) {
         localStorage.setItem('calendar', JSON.stringify(settings.calendar))
         if (settings.location) localStorage.setItem('location', JSON.stringify(settings.location))
         if (settings.reminder) localStorage.setItem('reminder', JSON.stringify(settings.reminder))
+        if (settings.bells) localStorage.setItem('bells', JSON.stringify(settings.bells))
         if (settings.theme) localStorage.setItem('theme', settings.theme)
         else localStorage.removeItem('theme')
       } catch {}

@@ -1,0 +1,97 @@
+/* Living sky. Animasi hanya transform dan opacity. */
+@property --sky1 { syntax:"<color>"; inherits:true; initial-value:#c3dcef; }
+@property --sky2 { syntax:"<color>"; inherits:true; initial-value:#f4f8fc; }
+@property --ink { syntax:"<color>"; inherits:true; initial-value:#08193f; }
+@property --glow { syntax:"<color>"; inherits:true; initial-value:#f5a94f; }
+:root { transition:--sky1 1.2s, --sky2 1.2s, --ink .6s, --glow 1.2s; }
+:root { --hill1:#8fb7a3; --hill2:#4f8a66; --cloud:#fff; }
+:root[data-phase="night"] { --hill1:#1b2450; --hill2:#0e1433; --cloud:#8f9cd0; }
+:root[data-phase="dawn"] { --hill1:#3b2f66; --hill2:#221b45; --cloud:#c9b4e6; }
+:root[data-phase="morning"] { --hill1:#8cc7a1; --hill2:#4c9170; }
+:root[data-phase="noon"] { --hill1:#7fc093; --hill2:#3f8a63; }
+:root[data-phase="afternoon"] { --hill1:#a9bf93; --hill2:#6a8a5c; --cloud:#ffe7bd; }
+:root[data-phase="dusk"] { --hill1:#4a2450; --hill2:#2a1438; --cloud:#ffb38a; }
+
+.hero { padding-bottom:52px; min-height:300px; }
+.hero > .sky { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.hero > .ground { position:absolute; left:0; bottom:0; width:100%; height:68px; pointer-events:none; }
+.ground path { transition:fill 1.2s; }
+.ground .h1 { fill:var(--hill1); }
+.ground .h2, .ground .tree { fill:var(--hill2); }
+.ground .tree { transform-box:fill-box; transform-origin:50% 100%; animation:sway 6s ease-in-out infinite alternate; }
+.ground g:nth-of-type(even) .tree { animation-duration:7.5s; animation-delay:-3s; }
+
+.sky * { transform-box:view-box; }
+.orb, .stars, .cloud, .mist { transition:transform 1.4s ease, opacity 1.2s; }
+.orb { fill:var(--glow); }
+.sun { transform:translate(82%, 17%); }
+.moon { transform:translate(80%, 17%); opacity:0; }
+.halo { opacity:.22; transform-box:fill-box; transform-origin:center; animation:breathe 7s ease-in-out infinite; }
+.sky .halo { transform-box:fill-box; }
+.disc { opacity:.16; }
+.rays { stroke:var(--glow); stroke-width:2; stroke-linecap:round; opacity:0; animation:spin 90s linear infinite; }
+.sky .rays { transform-box:view-box; transform-origin:0 0; }
+.star { fill:#fff; opacity:.7; animation:twinkle 4s ease-in-out infinite; }
+.stars { opacity:0; }
+.meteor-path { transform:translate(70%, 10%); opacity:0; }
+.meteor { stroke:#fff; stroke-width:1.6; stroke-linecap:round; opacity:0; animation:meteor 19s linear 4s infinite; }
+.cloud { fill:var(--cloud); opacity:0; }
+.cloud > g { animation:drift 80s linear -20s infinite; }
+.cloud.late > g { animation-duration:120s; animation-delay:-85s; }
+.cloud.near > g { animation-duration:58s; animation-delay:-34s; }
+.mist { fill:var(--cloud); opacity:0; animation:mist 26s ease-in-out infinite alternate; }
+.mist.slow { animation-duration:38s; }
+
+[data-phase="night"] .stars { opacity:1; }
+[data-phase="night"] .meteor-path { opacity:1; }
+[data-phase="night"] .moon { opacity:1; }
+[data-phase="night"] .sun { opacity:0; transform:translate(82%, 110%); }
+[data-phase="dawn"] .stars { opacity:.45; }
+[data-phase="dawn"] .moon { opacity:.7; transform:translate(84%, 34%); }
+[data-phase="dawn"] .sun { opacity:0; transform:translate(20%, 100%); }
+[data-phase="dawn"] .mist { opacity:.16; }
+[data-phase="morning"] .sun { transform:translate(80%, calc(100% - 96px)); }
+[data-phase="morning"] .rays { opacity:.5; }
+[data-phase="morning"] .cloud { opacity:.6; }
+[data-phase="noon"] .sun { transform:translate(84%, 14%); }
+[data-phase="noon"] .cloud { opacity:.75; }
+[data-phase="afternoon"] .sun { transform:translate(90%, 24%); }
+[data-phase="afternoon"] .sun .halo { opacity:.35; }
+[data-phase="afternoon"] .cloud { opacity:.55; }
+[data-phase="dusk"] .sun { transform:translate(78%, calc(100% - 58px)); }
+[data-phase="dusk"] .cloud { opacity:.25; }
+[data-phase="dusk"] .stars { opacity:.8; }
+[data-phase="dusk"] .star:not(.first) { display:none; }
+
+/* Kurva */
+#curve .shine { stroke:var(--glow); stroke-width:5; opacity:0; animation:shine 4.5s ease-in-out infinite; }
+#curve .pulse { fill:var(--glow); opacity:.3; transform-box:fill-box; transform-origin:center; animation:pulse 2.8s ease-out infinite; }
+#curve .marker { fill:var(--glow); stroke:var(--ink); stroke-width:1; }
+
+/* Sentuhan di semua halaman */
+#view-home > *, #view-calendar > *, #view-qadha > *, #view-settings > * { animation:rise .35s ease-out backwards; }
+.card h2::before { content:""; display:inline-block; width:4px; height:.9em; margin-right:8px; border-radius:2px; background:var(--accent); vertical-align:-1px; }
+.card .nav h2::before, .options h2::before { vertical-align:-1px; }
+button { transition:transform .12s ease, opacity .2s; }
+button:active:not(:disabled) { transform:scale(.95); }
+.tabs.bottom svg { transition:transform .25s ease; }
+.tabs.bottom button[aria-pressed="true"] svg { transform:translateY(-2px) scale(1.1); }
+
+@keyframes twinkle { 0%,100% { opacity:.25 } 50% { opacity:1 } }
+@keyframes meteor { 0% { opacity:0; transform:translate(0,0) } 1% { opacity:.9 } 5% { opacity:0; transform:translate(-150px,58px) } 100% { opacity:0; transform:translate(-150px,58px) } }
+@keyframes breathe { 0%,100% { transform:scale(.92) } 50% { transform:scale(1.12) } }
+@keyframes spin { to { transform:rotate(360deg) } }
+@keyframes drift { from { transform:translateX(-80px) } to { transform:translateX(720px) } }
+@keyframes mist { from { transform:translateX(-24px) } to { transform:translateX(24px) } }
+@keyframes sway { from { transform:rotate(-2deg) } to { transform:rotate(2.5deg) } }
+@keyframes shine { 0%,100% { opacity:0 } 50% { opacity:.35 } }
+@keyframes pulse { from { opacity:.7; transform:scale(1) } to { opacity:0; transform:scale(2.6) } }
+@keyframes rise { from { opacity:0; transform:translateY(8px) } }
+
+.paused *, .paused *::before { animation-play-state:paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root, *, *::before, *::after { animation:none !important; transition:none !important; }
+}
+
+/* Batalkan aturan lama yang menyembunyikan matahari/bulan/bintang lewat display. */
+.hero .sky .stars, .hero .sky .moon, .hero .sky .sun { display:inline; }

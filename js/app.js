@@ -7,23 +7,14 @@ import { initHome } from './views/home.js'
 import { initLocation } from './location.js'
 import { initPlans } from './views/plans.js'
 import { initRecap } from './views/recap.js'
+import { applyTheme, initThemeControls } from './theme.js'
+import { initSky } from './sky.js'
 
 const $ = id => document.getElementById(id)
-const root = document.documentElement
 
-function readTheme() {
-  try { return localStorage.getItem('theme') } catch { return null }
-}
-const saved = readTheme()
-if (saved) root.dataset.theme = saved
-
-$('theme').addEventListener('click', () => {
-  const current = root.dataset.theme
-    ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-  const next = current === 'dark' ? 'light' : 'dark'
-  root.dataset.theme = next
-  try { localStorage.setItem('theme', next) } catch {}
-})
+initSky()
+applyTheme()
+initThemeControls()
 
 try {
   const core = await loadCore()
@@ -36,12 +27,13 @@ try {
   initPlans(core, records)
   initRecap(core, records, calendar)
   for (const tab of document.querySelectorAll('[data-view]')) {
-    tab.onclick = () => {
+    tab.addEventListener('click', () => {
       for (const other of document.querySelectorAll('[data-view]')) {
         other.setAttribute('aria-pressed', other === tab)
         $(other.dataset.view).hidden = other !== tab
       }
-    }
+      window.scrollTo(0, 0)
+    })
   }
 } catch (err) {
   console.error(err)
