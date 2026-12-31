@@ -6,6 +6,7 @@ import { incoming } from '../sync-merge.js'
 import { getLocation, validLocation } from '../location.js'
 
 const $ = id => document.getElementById(id)
+// Penanda format di file backup/sync. Sengaja tetap nama lama agar file lama masih bisa dibaca.
 const APP = 'fasting-record'
 const SCHEMA = 2
 const read = key => { try { return localStorage.getItem(key) } catch { return null } }
@@ -26,7 +27,7 @@ const cleanReminder = (r, core, kinds) =>
 export function parseBackup(text, core) {
   let data
   try { data = JSON.parse(text) } catch { throw new Error('File bukan JSON yang utuh.') }
-  if (data?.app !== APP) throw new Error('File ini bukan backup Fasting Record.')
+  if (data?.app !== APP) throw new Error('File ini bukan backup Fasting Tracker.')
   if (data.schema !== 1 && data.schema !== SCHEMA) throw new Error(`Versi skema ${data.schema} tidak didukung.`)
   if (!Array.isArray(data.days) || !Array.isArray(data.debts)) throw new Error('Daftar data tidak ditemukan.')
   const int = Number.isInteger

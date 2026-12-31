@@ -38,7 +38,7 @@ export function initPlans(core, records) {
   function downloadIcs(list) {
     const events = list.map(event).filter(Boolean)
     if (!events.length) return
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fasting Record//ID']
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fasting Tracker//ID']
     for (const e of events) {
       lines.push('BEGIN:VEVENT', `UID:${e.date}@fasting-record`, `DTSTAMP:${stamp(new Date())}`,
         `DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.end)}`, `SUMMARY:${e.title}`, `DESCRIPTION:${e.details}`,

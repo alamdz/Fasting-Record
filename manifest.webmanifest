@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Fasting Record",
-  "short_name": "Puasa",
+  "name": "Fasting Tracker",
+  "short_name": "FastTrack",
   "description": "Catatan puasa, qadha, dan jadwal Subuh/Maghrib.",
   "lang": "id",
   "start_url": "./",
